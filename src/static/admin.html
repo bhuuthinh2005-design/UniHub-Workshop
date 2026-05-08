@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UniHub Admin</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header>
+    <div class="brand">UniHub Admin</div>
+    <nav>
+      <a href="/">Sinh viên</a>
+      <a href="/checkin">Check-in</a>
+      <span id="who"></span>
+      <button id="logoutBtn" class="secondary nav-button">Đăng xuất</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">Organizer Console</span>
+        <div>
+          <h1>Quản lý workshop, phòng và dữ liệu vận hành.</h1>
+          <p>Tạo buổi mới, cập nhật nội dung, nhập CSV sinh viên và theo dõi trạng thái payment/check-in.</p>
+        </div>
+        <div class="quick-stats">
+          <div class="stat"><strong>RBAC</strong><span>kiểm soát quyền</span></div>
+          <div class="stat"><strong>CSV</strong><span>đồng bộ hằng đêm</span></div>
+          <div class="stat"><strong>AI</strong><span>summary từ PDF</span></div>
+        </div>
+      </div>
+
+      <section class="login-card">
+        <div class="panel-title">
+          <div>
+            <h2>Đăng nhập admin</h2>
+            <p>Chỉ role organizer gọi được API quản trị.</p>
+          </div>
+        </div>
+        <label>Email <input id="email" value="organizer@uni.edu"></label>
+        <label>Mật khẩu <input id="password" value="password" type="password"></label>
+        <button id="loginBtn">Đăng nhập admin</button>
+        <button id="importBtn" class="secondary">Nhập CSV sinh viên</button>
+        <div id="notice" class="notice"></div>
+      </section>
+    </section>
+
+    <section class="admin-grid">
+      <form id="workshopForm" class="panel">
+        <div class="panel-title">
+          <div>
+            <h2>Tạo workshop</h2>
+            <p>Workshop mới có thể publish ngay hoặc lưu draft.</p>
+          </div>
+        </div>
+        <label>Tiêu đề <input name="title" required value="Portfolio Review Lab"></label>
+        <label>Diễn giả <input name="speaker" required value="Design Partner"></label>
+        <label>Mô tả <textarea name="description">Review portfolio theo nhóm nhỏ và gợi ý cải thiện case study.</textarea></label>
+        <label>Bắt đầu <input name="starts_at" required value="2026-05-20T09:00:00+07:00"></label>
+        <label>Kết thúc <input name="ends_at" required value="2026-05-20T11:00:00+07:00"></label>
+        <label>Phòng <select name="room_id" id="rooms"></select></label>
+        <label>Sức chứa <input name="capacity" type="number" value="50"></label>
+        <label>Giá vé (VND) <input name="price_vnd" type="number" value="0"></label>
+        <label>Trạng thái
+          <select name="status"><option value="published">published</option><option value="draft">draft</option></select>
+        </label>
+        <button>Tạo workshop</button>
+      </form>
+
+      <section>
+        <div class="panel">
+          <div class="panel-title">
+            <div>
+              <h2>Thống kê</h2>
+              <p>Đăng ký, check-in và circuit payment.</p>
+            </div>
+          </div>
+          <div id="stats"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">
+            <div>
+              <h2>Import jobs</h2>
+              <p>Lịch sử nhập dữ liệu sinh viên.</p>
+            </div>
+          </div>
+          <div id="jobs"></div>
+        </div>
+      </section>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title">
+        <div>
+          <h2>Danh sách workshop</h2>
+          <p>Upload file để cập nhật AI summary hoặc hủy workshop khi cần.</p>
+        </div>
+      </div>
+      <div id="workshops"></div>
+    </section>
+  </main>
+
+  <script src="/static/admin.js"></script>
+</body>
+</html>

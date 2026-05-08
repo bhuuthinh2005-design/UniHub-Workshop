@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UniHub Workshop</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header>
+    <div class="brand">UniHub Workshop</div>
+    <nav>
+      <a href="/admin">Admin</a>
+      <a href="/checkin">Check-in</a>
+      <span id="who"></span>
+      <button id="logoutBtn" class="secondary nav-button">Đăng xuất</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">Career Week 2026</span>
+        <div>
+          <h1>Lịch workshop, đăng ký và check-in trong một nơi.</h1>
+          <p>Theo dõi số chỗ còn lại theo thời gian thực, nhận QR xác nhận và xem thông báo từ ban tổ chức.</p>
+        </div>
+        <div class="quick-stats">
+          <div class="stat"><strong>5</strong><span>ngày sự kiện</span></div>
+          <div class="stat"><strong>40+</strong><span>workshop song song</span></div>
+          <div class="stat"><strong>12k</strong><span>sinh viên truy cập</span></div>
+        </div>
+      </div>
+
+      <section class="login-card">
+        <div class="panel-title">
+          <div>
+            <h2>Đăng nhập</h2>
+            <p>Tài khoản mẫu đã được điền sẵn.</p>
+          </div>
+        </div>
+        <label>Email
+          <input id="email" value="sv001@uni.edu" autocomplete="username">
+        </label>
+        <label>Mật khẩu
+          <input id="password" value="password" type="password" autocomplete="current-password">
+        </label>
+        <button id="loginBtn">Đăng nhập sinh viên</button>
+        <button id="refreshBtn" class="secondary">Tải lại lịch</button>
+        <div id="notice" class="notice"></div>
+      </section>
+    </section>
+
+    <section class="split">
+      <div>
+        <div class="section-title">
+          <div>
+            <h2>Lịch workshop</h2>
+            <p>Chọn buổi phù hợp và giữ chỗ ngay khi còn slot.</p>
+          </div>
+        </div>
+        <div id="workshops" class="grid"></div>
+      </div>
+
+      <aside class="panel">
+        <div class="panel-title">
+          <div>
+            <h2>Vé của tôi</h2>
+            <p>QR payload dùng cho check-in tại cửa phòng.</p>
+          </div>
+        </div>
+        <div id="tickets" class="list"></div>
+        <div class="panel-title" style="margin-top:20px">
+          <div>
+            <h2>Thông báo</h2>
+            <p>Xác nhận app/email được lưu tại đây.</p>
+          </div>
+        </div>
+        <div id="notifications" class="list"></div>
+      </aside>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

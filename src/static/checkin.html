@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UniHub Check-in</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header>
+    <div class="brand">UniHub Check-in</div>
+    <nav>
+      <a href="/">Sinh viên</a>
+      <a href="/admin">Admin</a>
+      <span id="net"></span>
+      <button id="logoutBtn" class="secondary nav-button">Đăng xuất</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">Offline-first gate app</span>
+        <div>
+          <h1>Check-in nhanh kể cả khi mạng trong phòng chập chờn.</h1>
+          <p>Mỗi lượt quét được lưu vào hàng đợi cục bộ trước, sau đó đồng bộ idempotent khi kết nối trở lại.</p>
+        </div>
+        <div class="quick-stats">
+          <div class="stat"><strong>Local</strong><span>hàng đợi offline</span></div>
+          <div class="stat"><strong>Sync</strong><span>không tạo trùng</span></div>
+          <div class="stat"><strong>QR</strong><span>payload UHW</span></div>
+        </div>
+      </div>
+
+      <section class="login-card">
+        <div class="panel-title">
+          <div>
+            <h2>Đăng nhập check-in</h2>
+            <p>Role checkin chỉ có quyền đồng bộ lượt quét.</p>
+          </div>
+        </div>
+        <label>Email <input id="email" value="checkin@uni.edu"></label>
+        <label>Mật khẩu <input id="password" value="password" type="password"></label>
+        <button id="loginBtn">Đăng nhập check-in</button>
+        <button id="syncBtn" class="secondary">Đồng bộ hàng đợi</button>
+        <div id="notice" class="notice"></div>
+      </section>
+    </section>
+
+    <section class="split">
+      <section class="panel scanner-panel">
+        <div class="panel-title">
+          <div>
+            <h2>Quét hoặc nhập QR payload</h2>
+            <p>Dán token UHW từ vé sinh viên hoặc dùng camera native nếu trình duyệt hỗ trợ.</p>
+          </div>
+        </div>
+        <div class="scan-box">Sẵn sàng ghi nhận lượt check-in offline.</div>
+        <div class="toolbar">
+          <label>QR token
+            <input id="qrToken" placeholder="UHW:...">
+          </label>
+          <button id="addBtn">Ghi nhận</button>
+          <button id="cameraBtn" class="secondary">Camera native</button>
+        </div>
+        <video id="video" playsinline></video>
+      </section>
+
+      <section>
+        <div class="panel">
+          <div class="panel-title">
+            <div>
+              <h2>Hàng đợi offline</h2>
+              <p>Dữ liệu còn nằm trong thiết bị.</p>
+            </div>
+          </div>
+          <div id="queue" class="list"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">
+            <div>
+              <h2>Kết quả đồng bộ</h2>
+              <p>Phản hồi mới nhất từ backend.</p>
+            </div>
+          </div>
+          <div id="results" class="list"></div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="/static/checkin.js"></script>
+</body>
+</html>
