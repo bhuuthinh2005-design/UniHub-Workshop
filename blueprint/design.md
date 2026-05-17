@@ -15,88 +15,205 @@ Trong production, có thể triển khai API sau load balancer, dùng PostgreSQL
 ## C4 Diagram
 
 ### Level 1 — System Context
-
 ```mermaid
-C4Context
-title UniHub Workshop - System Context
-Person(student, "Sinh viên", "Xem lịch, đăng ký, nhận QR, check-in")
-Person(organizer, "Ban tổ chức", "Quản trị workshop và thống kê")
-Person(staff, "Nhân sự check-in", "Quét QR tại cửa phòng")
-System(unihub, "UniHub Workshop", "Quản lý đăng ký, thanh toán, thông báo, check-in")
-System_Ext(legacy, "Hệ thống sinh viên cũ", "Export CSV ban đêm")
-System_Ext(payment, "Payment Gateway", "Thu phí workshop")
-System_Ext(ai, "AI Model", "Tóm tắt nội dung PDF")
-System_Ext(email, "Email Provider", "Gửi email xác nhận")
-Rel(student, unihub, "HTTPS")
-Rel(organizer, unihub, "HTTPS admin")
-Rel(staff, unihub, "HTTPS sync; offline queue khi mất mạng")
-Rel(legacy, unihub, "CSV file một chiều")
-Rel(unihub, payment, "HTTPS charge/refund adapter")
-Rel(unihub, ai, "Text summary request")
-Rel(unihub, email, "Notification adapter")
+%%{init: {
+  'theme': 'base',
+  'themeVariables': {
+    'fontSize': '16px',
+    'fontFamily': 'Arial'
+  }
+}}%%
+graph TB
+    subgraph users[" "]
+        student["👤 Sinh viên<br/>Xem lịch, đăng ký, nhận<br/>mã QR, check-in"]
+        organizer["⚠️ Ban tổ chức<br/>Tạo sự kiện, quản lý,<br/>xem thống kê"]
+        staff["👥 Nhân sự Check-in<br/>Quét QR tại cửa phòng<br/>sự kiện"]
+    end
+
+    unihub["🏢 UniHub Workshop<br/>System<br/>Hệ thống quản lý, đăng ký<br/>thanh toán, thông báo workshop"]
+
+    subgraph external[" "]
+        legacy["📁 Hệ thống QL SV<br/>(Cũ)<br/>Xuất file CSV định kỳ"]
+        payment["💳 Payment Gateway<br/>Cổng thanh toán giả lập"]
+        ai["🤖 AI Provider<br/>(OpenAI)<br/>Tóm tắt nội dung file PDF"]
+        email["📬 Notification Service<br/>Gửi Email / Push App /<br/>Telegram"]
+    end
+
+    student -->|Sử dụng| unihub
+    organizer -->|Quản trị| unihub
+    staff -->|Sử dụng| unihub
+
+    unihub -->|Nhập dữ liệu<br/>CSV Batch| legacy
+    unihub -->|Thực hiện giao dịch<br/>API| payment
+    unihub -->|Gửi văn bản lấy<br/>tóm tắt API| ai
+    unihub -->|Kích hoạt thông báo<br/>API| email
+
+    style users fill:#f0f0f0,stroke:#999,stroke-width:2px
+    style external fill:#f0f0f0,stroke:#999,stroke-width:2px
+    style unihub fill:#1168bd,stroke:#000,stroke-width:2px,color:#fff
+    style student fill:#e1f0ff,stroke:#4a90e2,stroke-width:1px
+    style organizer fill:#e1f0ff,stroke:#4a90e2,stroke-width:1px
+    style staff fill:#e1f0ff,stroke:#4a90e2,stroke-width:1px
+    style legacy fill:#3a3a3a,stroke:#555,stroke-width:1px,color:#fff
+    style payment fill:#3a3a3a,stroke:#555,stroke-width:1px,color:#fff
+    style ai fill:#3a3a3a,stroke:#555,stroke-width:1px,color:#fff
+    style email fill:#3a3a3a,stroke:#555,stroke-width:1px,color:#fff
 ```
+
 
 ### Level 2 — Container
 
 ```mermaid
-C4Container
-title UniHub Workshop - Container Diagram
-Person(student, "Sinh viên")
-Person(organizer, "Ban tổ chức")
-Person(staff, "Nhân sự check-in")
-Container(studentWeb, "Student Web App", "HTML/CSS/JS PWA", "Lịch workshop, đăng ký, xem QR")
-Container(adminWeb, "Admin Web App", "HTML/CSS/JS", "CRUD workshop, upload PDF, thống kê")
-Container(checkinApp, "Mobile Check-in App", "HTML/CSS/JS PWA", "Offline queue, sync check-in")
-Container(api, "Backend API", "Python HTTP server", "Auth, RBAC, registration, payment, notification, import, AI summary")
-ContainerDb(db, "Relational DB", "SQLite demo / PostgreSQL production", "Users, workshops, registrations, payments, checkins")
-Container(cache, "Rate Limit Store", "In-memory demo / Redis production", "Token bucket counters, sessions")
-Container(queue, "Background Jobs", "Thread demo / Worker production", "CSV import, notification fanout")
-System_Ext(payment, "Payment Gateway")
-System_Ext(ai, "AI Model")
-System_Ext(legacy, "Legacy CSV Export")
-Rel(student, studentWeb, "Uses")
-Rel(organizer, adminWeb, "Uses")
-Rel(staff, checkinApp, "Uses")
-Rel(studentWeb, api, "JSON/HTTPS")
-Rel(adminWeb, api, "JSON/HTTPS")
-Rel(checkinApp, api, "JSON/HTTPS sync")
-Rel(api, db, "SQL transaction")
-Rel(api, cache, "Rate limit/session lookup")
-Rel(api, queue, "Enqueue jobs")
-Rel(queue, legacy, "Read CSV")
-Rel(api, payment, "Payment adapter with circuit breaker")
-Rel(api, ai, "Summary adapter")
+%%{init: {
+  'theme': 'base',
+  'themeVariables': {
+    'fontSize': '14px',
+    'fontFamily': 'Arial'
+  }
+}}%%
+graph TB
+    subgraph users[" "]
+        student["👤 Sinh viên"]
+        organizer["⚠️ Ban tổ chức"]
+        staff["👥 Nhân sự Check-in"]
+    end
+
+    subgraph system["🏢 UniHub Workshop System"]
+        subgraph frontends[" "]
+            studentWeb["📱 Student Web App<br/>HTML/CSS/JS PWA<br/>Lịch, đăng ký, xem QR"]
+            adminWeb["🖥️ Admin Web App<br/>HTML/CSS/JS<br/>CRUD workshop, upload PDF"]
+            checkinApp["📲 Mobile Check-in<br/>HTML/CSS/JS PWA<br/>Offline queue, sync"]
+        end
+
+        api["🔷 Backend API<br/>Python HTTP Server<br/>Auth, RBAC, registration,<br/>payment, notification,<br/>import, AI summary"]
+
+        subgraph storage[" "]
+            db[("🗄️ Relational DB<br/>SQLite demo / PostgreSQL<br/>Users, workshops, registrations")]
+            cache["⚡ Rate Limit Store<br/>In-memory / Redis<br/>Token bucket, sessions"]
+            queue["📤 Background Jobs<br/>Thread / Worker<br/>CSV import, notifications"]
+        end
+    end
+
+    subgraph external[" "]
+        payment["💳 Payment Gateway<br/>API + Circuit Breaker"]
+        ai["🤖 AI Model<br/>Summary adapter"]
+        legacy["📁 Legacy CSV Export<br/>Student data"]
+    end
+
+    student -->|Sử dụng| studentWeb
+    organizer -->|Quản trị| adminWeb
+    staff -->|Sử dụng| checkinApp
+
+    studentWeb -->|JSON/HTTPS| api
+    adminWeb -->|JSON/HTTPS| api
+    checkinApp -->|JSON/HTTPS sync| api
+
+    api -->|SQL transaction| db
+    api -->|Rate limit lookup| cache
+    api -->|Enqueue jobs| queue
+
+    queue -->|Read CSV| legacy
+    api -->|Payment adapter| payment
+    api -->|Summary adapter| ai
+
+    style users fill:#f0f0f0,stroke:#999,stroke-width:2px
+    style system fill:none,stroke:#333,stroke-width:3px
+    style frontends fill:#f0f0f0,stroke:#999,stroke-width:2px
+    style storage fill:#f0f0f0,stroke:#999,stroke-width:2px
+    style external fill:#f0f0f0,stroke:#999,stroke-width:2px
+    style api fill:#1168bd,stroke:none,color:#fff
+    style db fill:#3a3a3a,stroke:#555,stroke-width:1px,color:#fff
+    style cache fill:#3a3a3a,stroke:#555,stroke-width:1px,color:#fff
+    style queue fill:#3a3a3a,stroke:#555,stroke-width:1px,color:#fff
+    style payment fill:#3a3a3a,stroke:#555,stroke-width:1px,color:#fff
+    style ai fill:#3a3a3a,stroke:#555,stroke-width:1px,color:#fff
+    style legacy fill:#3a3a3a,stroke:#555,stroke-width:1px,color:#fff
+    style studentWeb fill:#e1f0ff,stroke:#4a90e2,stroke-width:1px
+    style adminWeb fill:#e1f0ff,stroke:#4a90e2,stroke-width:1px
+    style checkinApp fill:#e1f0ff,stroke:#4a90e2,stroke-width:1px
 ```
 
 ## High-Level Architecture Diagram
 
 ```mermaid
-flowchart LR
-  Student["Student Web"] -->|login/register| API["Backend API"]
-  Admin["Admin Web"] -->|CRUD/upload PDF/import| API
-  Checkin["Mobile Check-in PWA"] -->|sync events| API
-  Checkin -->|mất mạng| LocalQueue["Local offline queue"]
-  LocalQueue -->|online restored| Checkin
-  API --> RBAC["RBAC middleware"]
-  RBAC --> Workshop["Workshop module"]
-  RBAC --> Registration["Registration module"]
-  Registration --> RateLimit["Token bucket limiter"]
-  Registration --> Tx["DB transaction BEGIN IMMEDIATE"]
-  Tx --> DB[("Relational DB")]
-  Registration --> Payment["Payment adapter"]
-  Payment --> Idem["Idempotency key store"]
-  Payment --> Circuit["Circuit breaker"]
-  Circuit --> Gateway["Payment Gateway"]
-  Registration --> Notify["Notification service"]
-  Notify --> AppN["In-app notification"]
-  Notify --> Email["Email adapter"]
-  Admin --> PDF["PDF upload"]
-  PDF --> Extract["Text extraction/cleaning"]
-  Extract --> AI["AI summary adapter"]
-  AI --> DB
-  Legacy["Legacy Student System"] -->|nightly CSV| CSV["data/students.csv"]
-  CSV --> Importer["CSV importer"]
+%%{init: {'theme': 'base', 'themeVariables': { 'fontSize': '16px', 'fontFamily': 'Arial'}}}%%
+flowchart TD
+  %% --- Các Actor/Frontend ---
+  subgraph Clients [Giao diện người dùng]
+    Student["Student Web App"]
+    Admin["Admin Web App"]
+    Checkin["Mobile Check-in PWA"]
+  end
+
+  %% --- Backend Core ---
+  subgraph Backend [Backend API - Modular Monolith]
+    direction TB
+    API["API Gateway / Entry Point"]
+    RBAC["RBAC & Auth Middleware"]
+    
+    subgraph Modules [Business Logic Modules]
+      %% Module Workshop được mở rộng
+      subgraph WorkshopModule [Workshop Module]
+        WS_Logic["Workshop Management\n(CRUD/Schedules)"]
+        PDF_Proc["PDF Processor\n(Extraction & Cleaning)"]
+        AI_Adap["AI Summary Adapter\n(OpenAI)"]
+      end
+
+      %% Module Đăng ký
+      subgraph RegModule [Registration Module]
+        Reg_Logic["Registration Logic"]
+        RateLimit["Rate Limiter\n(Token Bucket)"]
+        Tx["Transaction Manager"]
+      end
+    end
+
+    %% Dịch vụ hỗ trợ
+    Payment["Payment Service\n(Idempotency & Circuit Breaker)"]
+    Notify["Notification Service\n(In-app & Email)"]
+    Importer["CSV Data Importer"]
+  end
+
+  %% --- Infrastructure/External ---
+  DB[("Relational DB\n(PostgreSQL/SQLite)")]
+  Gateway["External Payment Gateway"]
+  AI_Service["OpenAI / AI Service"]
+  Legacy["Legacy Student System\n(CSV Export)"]
+
+  %% --- Các kết nối luồng nghiệp vụ ---
+  
+  %% Khách hàng vào API
+  Student & Admin & Checkin --> API
+  API --> RBAC
+
+  %% Luồng Workshop
+  RBAC --> WS_Logic
+  WS_Logic --> DB
+  Admin -->|"Upload PDF"| PDF_Proc
+  PDF_Proc --> AI_Adap
+  AI_Adap --> AI_Service
+  AI_Adap -->|"Save Summary"| DB
+
+  %% Luồng Đăng ký
+  RBAC --> Reg_Logic
+  Reg_Logic --> RateLimit
+  RateLimit --> Tx
+  Tx --> DB
+  Reg_Logic --> Payment
+  Payment --> Gateway
+  Reg_Logic --> Notify
+
+  %% Luồng Import & Check-in Offline
+  Legacy -->|"Nightly CSV"| Importer
   Importer --> DB
+  Checkin <-->|"Offline Queue/Sync"| API
+
+  %% --- Tùy chỉnh màu sắc (Styles) ---
+  style API fill:#f9f,stroke:#333,stroke-width:2px
+  style DB fill:#1168bd,stroke:#000,stroke-width:2px,color:#fff
+  style WorkshopModule fill:#e1f5fe,stroke:#01579b,stroke-width:2px
+  style RegModule fill:#fff3e0,stroke:#e65100,stroke-width:2px
+  style AI_Service fill:#f1f8e9,stroke:#33691e,stroke-width:2px
+  style Gateway fill:#fce4ec,stroke:#880e4f,stroke-width:2px
 ```
 
 Khi Payment Gateway lỗi kéo dài, chỉ module Payment bị degrade: API xem lịch, admin, import CSV và check-in vẫn dùng DB bình thường. Khi mạng check-in mất, mobile app lưu local queue, không cần API cho đến khi online.
